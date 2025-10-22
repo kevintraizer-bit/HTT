@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hogwarts Timetable &amp; Study Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gryffindor-primary: #AE0001;
+            --gryffindor-secondary: #D3A625;
+            --ravenclaw-primary: #223164;
+            --ravenclaw-secondary: #946B2D;
+            --hufflepuff-primary: #FFD25F;
+            --hufflepuff-secondary: #372E29;
+            --slytherin-primary: #2A623D;
+            --slytherin-secondary: #AAAAAA;
+            --background-dark: #1a1a2e;
+            --background-darker: #16213e;
+            --text-light: #f4f4f4;
+            --text-gold: #d4af37;
+            --shadow-magical: 0 4px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--background-dark) 0%, var(--background-darker) 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Magical background stars */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: var(--text-gold);
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, rgba(174, 0, 1, 0.1), rgba(212, 166, 37, 0.1));
+            padding: 40px 20px;
+            border-radius: 15px;
+            border: 2px solid var(--text-gold);
+            box-shadow: var(--shadow-magical);
+        }
+
+        .header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            color: var(--text-gold);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            background: var(--gryffindor-primary);
+            color: var(--text-light);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(174, 0, 1, 0.4);
+        }
+
+        .nav-tab.active {
+            background: var(--text-gold);
+            color: var(--background-dark);
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Timetable Section */
+        .timetable-section {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid var(--ravenclaw-secondary);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-magical);
+        }
+
+        .form-card h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--text-gold);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--ravenclaw-primary);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--text-gold);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .days-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .day-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .day-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--text-gold);
+        }
+
+        .btn-primary {
+            background: var(--gryffindor-primary);
+            color: var(--text-light);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(174, 0, 1, 0.3);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            background: var(--gryffindor-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 166, 37, 0.4);
+        }
+
+        .btn-clear {
+            background: var(--slytherin-primary);
+            color: var(--text-light);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+        }
+
+        .btn-clear:hover {
+            background: var(--slytherin-secondary);
+            color: var(--background-dark);
+        }
+
+        /* Timetable */
+        .timetable-display {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--hufflepuff-secondary);
+            backdrop-filter: blur(10px);
+        }
+
+        .timetable-display h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--text-gold);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .timetable th {
+            background: var(--hufflepuff-primary);
+            color: var(--hufflepuff-secondary);
+            padding: 12px 8px;
+            border: 2px solid var(--hufflepuff-secondary);
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .timetable td {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px;
+            text-align: center;
+            min-height: 40px;
+            vertical-align: middle;
+            background: rgba(255, 255, 255, 0.02);
+            transition: background-color 0.3s ease;
+        }
+
+        .timetable td:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .time-slot {
+            font-weight: 600;
+            background: rgba(34, 49, 100, 0.3);
+            color: var(--text-light);
+        }
+
+        .subject-entry {
+            background: var(--gryffindor-primary);
+            color: var(--text-light);
+            padding: 4px 8px;
+            border-radius: 8px;
+            margin: 2px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        /* Sample Papers Section */
+        .papers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .subject-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .subject-card.mathematics::before {
+            background: var(--ravenclaw-primary);
+        }
+        .subject-card.science::before {
+            background: var(--slytherin-primary);
+        }
+        .subject-card.english::before {
+            background: var(--gryffindor-primary);
+        }
+        .subject-card.history::before {
+            background: var(--hufflepuff-primary);
+        }
+        .subject-card.social-studies::before {
+            background: #5a4a8a;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .subject-card h4 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--text-gold);
+        }
+
+        .subject-card p {
+            color: var(--text-light);
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .paper-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .paper-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .paper-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--background-darker);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid var(--text-gold);
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-magical);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-title {
+            font-family: 'Cinzel', serif;
+            color: var(--text-gold);
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: var(--gryffindor-primary);
+        }
+
+        .paper-info {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .questions-list {
+            margin-top: 20px;
+        }
+
+        .question {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--text-gold);
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .question-type {
+            font-size: 0.8rem;
+            color: var(--text-gold);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .btn-download {
+            background: var(--hufflepuff-primary);
+            color: var(--hufflepuff-secondary);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover {
+            background: var(--hufflepuff-secondary);
+            color: var(--hufflepuff-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .timetable-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .days-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .papers-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                margin: 20px;
+                max-width: calc(100% - 40px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <header class="header">
+            <h1>🏰 Hogwarts Timetable &amp; Study Planner</h1>
+            <p>Create Your Magical Schedule &amp; Practice with Sample Papers</p>
+            
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showSection('timetable')">📅 Timetable Generator</button>
+                <button class="nav-tab" onclick="showSection('papers')">📜 Sample Papers</button>
+            </div>
+        </header>
+
+        <!-- Timetable Section -->
+        <section id="timetable" class="section active">
+            <div class="timetable-section">
+                <div class="form-card">
+                    <h3>✨ Create Your Schedule</h3>
+                    <form id="timetableForm">
+                        <div class="form-group">
+                            <label for="subject">Subject Name</label>
+                            <input type="text" id="subject" class="form-control" placeholder="Enter subject name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="startTime">Start Time</label>
+                            <input type="time" id="startTime" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="endTime">End Time</label>
+                            <input type="time" id="endTime" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Select Days</label>
+                            <div class="days-selector">
+                                <div class="day-checkbox">
+                                    <input type="checkbox" id="monday" value="Monday">
+                                    <label for="monday">Monday</label>
+                                </div>
+                                <div class="day-checkbox">
+                                    <input type="checkbox" id="tuesday" value="Tuesday">
+                                    <label for="tuesday">Tuesday</label>
+                                </div>
+                                <div class="day-checkbox">
+                                    <input type="checkbox" id="wednesday" value="Wednesday">
+                                    <label for="wednesday">Wednesday</label>
+                                </div>
+                                <div class="day-checkbox">
+                                    <input type="checkbox" id="thursday" value="Thursday">
+                                    <label for="thursday">Thursday</label>
+                                </div>
+                                <div class="day-checkbox">
+                                    <input type="checkbox" id="friday" value="Friday">
+                                    <label for="friday">Friday</label>
+                                </div>
+                                <div class="day-checkbox">
+                                    <input type="checkbox" id="saturday" value="Saturday">
+                                    <label for="saturday">Saturday</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">🪄 Add to Timetable</button>
+                    </form>
+                </div>
+                
+                <div class="timetable-display">
+                    <h3>📚 Your Magical Timetable</h3>
+                    <button class="btn-clear" onclick="clearTimetable()">🗑️ Clear All</button>
+                    <table class="timetable" id="timetable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Monday</th>
+                                <th>Tuesday</th>
+                                <th>Wednesday</th>
+                                <th>Thursday</th>
+                                <th>Friday</th>
+                                <th>Saturday</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timetableBody">
+                            <!-- Timetable rows will be generated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sample Papers Section -->
+        <section id="papers" class="section">
+            <h2 style="text-align: center; font-family: 'Cinzel', serif; color: var(--text-gold); margin-bottom: 30px; font-size: 2rem;">📜 Magical Sample Papers</h2>
+            
+            <div class="papers-grid" id="papersGrid">
+                <!-- Paper cards will be generated here -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal -->
+    <div id="paperModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle"></h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody">
+                <!-- Modal content will be generated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample papers data
+        const samplePapers = {
+            "Mathematics": {
+                house_color: "ravenclaw",
+                color_primary: "#223164",
+                color_secondary: "#946B2D",
+                description: "Challenge your logical thinking with these mathematical spells",
+                papers: [
+                    {
+                        title: "Arithmancy Practice Test 1",
+                        duration: "60 minutes",
+                        marks: 100,
+                        questions: [
+                            {
+                                q: "Calculate the sum of magical sequences: 2, 5, 10, 17, 26, ?",
+                                type: "multiple_choice",
+                                options: ["37", "35", "40", "42"]
+                            },
+                            {
+                                q: "If a wizard can brew 3 potions in 4 hours, how many potions can 5 wizards brew in 8 hours?",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "Solve for x: 3x + 15 = 45",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "What is 25% of 480 galleons?",
+                                type: "multiple_choice",
+                                options: ["120", "100", "140", "130"]
+                            }
+                        ]
+                    },
+                    {
+                        title: "Arithmancy Practice Test 2",
+                        duration: "60 minutes",
+                        marks: 100,
+                        questions: [
+                            {
+                                q: "Find the area of a hexagonal room with side length 6 meters",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "Calculate: (15 + 25) × 3 - 20",
+                                type: "multiple_choice",
+                                options: ["100", "95", "110", "120"]
+                            },
+                            {
+                                q: "If the Hogwarts Express travels at 60 mph, how long to travel 240 miles?",
+                                type: "short_answer"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "Science": {
+                house_color: "slytherin",
+                color_primary: "#2A623D",
+                color_secondary: "#AAAAAA",
+                description: "Master the science behind magical phenomena",
+                papers: [
+                    {
+                        title: "Potions & Chemistry Test",
+                        duration: "60 minutes",
+                        marks: 100,
+                        questions: [
+                            {
+                                q: "Which element is essential for creating Polyjuice Potion's transformation effect?",
+                                type: "multiple_choice",
+                                options: ["Carbon", "Hydrogen", "Nitrogen", "Sulfur"]
+                            },
+                            {
+                                q: "What is the boiling point of water at sea level?",
+                                type: "multiple_choice",
+                                options: ["100°C", "90°C", "110°C", "95°C"]
+                            },
+                            {
+                                q: "Explain the three states of matter with magical examples",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "What type of reaction occurs when Mentos is added to soda?",
+                                type: "short_answer"
+                            }
+                        ]
+                    },
+                    {
+                        title: "Herbology & Biology Test",
+                        duration: "60 minutes",
+                        marks: 100,
+                        questions: [
+                            {
+                                q: "Which plant process converts light energy into chemical energy?",
+                                type: "multiple_choice",
+                                options: ["Photosynthesis", "Respiration", "Transpiration", "Germination"]
+                            },
+                            {
+                                q: "Name the main parts of a magical plant cell",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "How do Mandrakes differ from regular plants?",
+                                type: "short_answer"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "English": {
+                house_color: "gryffindor",
+                color_primary: "#AE0001",
+                color_secondary: "#D3A625",
+                description: "Master the art of magical communication and literature",
+                papers: [
+                    {
+                        title: "Literature & Comprehension Test",
+                        duration: "60 minutes",
+                        marks: 100,
+                        questions: [
+                            {
+                                q: "Identify the literary device: 'The stars danced in the night sky'",
+                                type: "multiple_choice",
+                                options: ["Personification", "Metaphor", "Simile", "Alliteration"]
+                            },
+                            {
+                                q: "What is the main theme of the hero's journey in fantasy literature?",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "Write a short paragraph describing your favorite magical creature",
+                                type: "essay"
+                            },
+                            {
+                                q: "Define 'alliteration' and provide an example from wizarding world",
+                                type: "short_answer"
+                            }
+                        ]
+                    },
+                    {
+                        title: "Grammar & Composition Test",
+                        duration: "60 minutes",
+                        marks: 100,
+                        questions: [
+                            {
+                                q: "Choose the correct form: The wizards (has/have) completed their training",
+                                type: "multiple_choice",
+                                options: ["have", "has", "had", "having"]
+                            },
+                            {
+                                q: "Correct the sentence: 'Me and Harry went to Hogsmeade yesterday'",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "Write a creative story beginning: 'The old wand chose me...'",
+                                type: "essay"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "History": {
+                house_color: "hufflepuff",
+                color_primary: "#FFD25F",
+                color_secondary: "#372E29",
+                description: "Discover the chronicles of magical and Muggle history",
+                papers: [
+                    {
+                        title: "History of Magic Test",
+                        duration: "60 minutes",
+                        marks: 100,
+                        questions: [
+                            {
+                                q: "In which century did the International Statute of Wizarding Secrecy take effect?",
+                                type: "multiple_choice",
+                                options: ["17th century", "16th century", "18th century", "15th century"]
+                            },
+                            {
+                                q: "Who founded Hogwarts School of Witchcraft and Wizardry?",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "Describe the significance of the Goblin Rebellions",
+                                type: "essay"
+                            },
+                            {
+                                q: "What was the primary cause of World War I?",
+                                type: "short_answer"
+                            }
+                        ]
+                    },
+                    {
+                        title: "Medieval History Test",
+                        duration: "60 minutes",
+                        marks: 100,
+                        questions: [
+                            {
+                                q: "What was the feudal system?",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "Name three important medieval inventions",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "Describe castle architecture and its defensive features",
+                                type: "essay"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "Social Studies": {
+                house_color: "mixed",
+                color_primary: "#5a4a8a",
+                color_secondary: "#c9a961",
+                description: "Explore wizarding and Muggle societies",
+                papers: [
+                    {
+                        title: "Geography & Cultures Test",
+                        duration: "60 minutes",
+                        marks: 100,
+                        questions: [
+                            {
+                                q: "Which continent has the largest population?",
+                                type: "multiple_choice",
+                                options: ["Asia", "Africa", "Europe", "Americas"]
+                            },
+                            {
+                                q: "Name the seven continents",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "Explain how geography affects cultural development",
+                                type: "essay"
+                            },
+                            {
+                                q: "What are the main climate zones of Earth?",
+                                type: "short_answer"
+                            }
+                        ]
+                    },
+                    {
+                        title: "Civics & Government Test",
+                        duration: "60 minutes",
+                        marks: 100,
+                        questions: [
+                            {
+                                q: "What are the three branches of government?",
+                                type: "short_answer"
+                            },
+                            {
+                                q: "Define democracy and give examples",
+                                type: "essay"
+                            },
+                            {
+                                q: "How does the Ministry of Magic govern the wizarding world?",
+                                type: "short_answer"
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // Timetable data
+        let timetableEntries = [];
+        let timeSlots = new Set();
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            createStars();
+            generatePapersGrid();
+            generateTimetable();
+            
+            // Form submission
+            document.getElementById('timetableForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addToTimetable();
+            });
+        });
+
+        // Create magical stars background
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const numberOfStars = 50;
+            
+            for (let i = 0; i < numberOfStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Navigation between sections
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.add('active');
+            
+            // Update nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+        }
+
+        // Generate sample papers grid
+        function generatePapersGrid() {
+            const grid = document.getElementById('papersGrid');
+            
+            Object.keys(samplePapers).forEach(subject => {
+                const data = samplePapers[subject];
+                const card = document.createElement('div');
+                card.className = `subject-card ${subject.toLowerCase().replace(' ', '-')}`;
+                
+                const paperButtons = data.papers.map(paper => 
+                    `<button class="paper-btn" onclick="openPaperModal('${subject}', '${paper.title}')">
+                        📋 ${paper.title}
+                    </button>`
+                ).join('');
+                
+                card.innerHTML = `
+                    <h4>${getSubjectIcon(subject)} ${subject}</h4>
+                    <p>${data.description}</p>
+                    <div class="paper-buttons">
+                        ${paperButtons}
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Get subject icon
+        function getSubjectIcon(subject) {
+            const icons = {
+                'Mathematics': '🔢',
+                'Science': '🧪',
+                'English': '📚',
+                'History': '🏛️',
+                'Social Studies': '🌍'
+            };
+            return icons[subject] || '📖';
+        }
+
+        // Open paper modal
+        function openPaperModal(subject, paperTitle) {
+            const data = samplePapers[subject];
+            const paper = data.papers.find(p => p.title === paperTitle);
+            
+            if (!paper) return;
+            
+            const modal = document.getElementById('paperModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            
+            modalTitle.textContent = paper.title;
+            
+            const questionsHtml = paper.questions.map((question, index) => {
+                let questionContent = `
+                    <div class="question">
+                        <div class="question-type">${question.type.replace('_', ' ')}</div>
+                        <div class="question-text">${index + 1}. ${question.q}</div>
+                `;
+                
+                if (question.options) {
+                    questionContent += `
+                        <div class="options">
+                            ${question.options.map(option => `<div class="option">${option}</div>`).join('')}
+                        </div>
+                    `;
+                }
+                
+                questionContent += `</div>`;
+                return questionContent;
+            }).join('');
+            
+            modalBody.innerHTML = `
+                <div class="paper-info">
+                    <p><strong>Duration:</strong> ${paper.duration}</p>
+                    <p><strong>Total Marks:</strong> ${paper.marks}</p>
+                    <p><strong>Instructions:</strong> Answer all questions. Show your work for mathematical problems.</p>
+                </div>
+                
+                <div class="questions-list">
+                    <h4>Sample Questions:</h4>
+                    ${questionsHtml}
+                </div>
+                
+                <button class="btn-download" onclick="downloadPaper('${paperTitle}')">
+                    📥 Download PDF
+                </button>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('paperModal').style.display = 'none';
+        }
+
+        // Download paper (simulated)
+        function downloadPaper(paperTitle) {
+            alert(`📥 Downloading "${paperTitle}"...\n\nNote: This is a demo. In a real application, this would download the actual PDF file.`);
+        }
+
+        // Add to timetable
+        function addToTimetable() {
+            const subject = document.getElementById('subject').value.trim();
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            const selectedDays = [];
+            
+            // Get selected days
+            document.querySelectorAll('.day-checkbox input:checked').forEach(checkbox => {
+                selectedDays.push(checkbox.value);
+            });
+            
+            // Validation
+            if (!subject || !startTime || !endTime || selectedDays.length === 0) {
+                alert('🚫 Please fill in all fields and select at least one day!');
+                return;
+            }
+            
+            if (startTime >= endTime) {
+                alert('🚫 End time must be after start time!');
+                return;
+            }
+            
+            // Add entry
+            const entry = {
+                subject,
+                startTime,
+                endTime,
+                days: selectedDays
+            };
+            
+            timetableEntries.push(entry);
+            timeSlots.add(startTime + '-' + endTime);
+            
+            // Clear form
+            document.getElementById('timetableForm').reset();
+            
+            // Regenerate timetable
+            generateTimetable();
+            
+            alert('✨ Subject added to timetable successfully!');
+        }
+
+        // Generate timetable
+        function generateTimetable() {
+            const tbody = document.getElementById('timetableBody');
+            tbody.innerHTML = '';
+            
+            if (timetableEntries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-gold);">📅 No classes scheduled yet. Add your first subject!</td></tr>';
+                return;
+            }
+            
+            // Sort time slots
+            const sortedTimeSlots = Array.from(timeSlots).sort((a, b) => {
+                const timeA = a.split('-')[0];
+                const timeB = b.split('-')[0];
+                return timeA.localeCompare(timeB);
+            });
+            
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            
+            sortedTimeSlots.forEach(timeSlot => {
+                const [startTime, endTime] = timeSlot.split('-');
+                const row = document.createElement('tr');
+                
+                // Time column
+                const timeCell = document.createElement('td');
+                timeCell.className = 'time-slot';
+                timeCell.textContent = `${formatTime(startTime)} - ${formatTime(endTime)}`;
+                row.appendChild(timeCell);
+                
+                // Day columns
+                days.forEach(day => {
+                    const cell = document.createElement('td');
+                    
+                    // Find subjects for this day and time
+                    const subjects = timetableEntries.filter(entry => 
+                        entry.startTime === startTime && 
+                        entry.endTime === endTime && 
+                        entry.days.includes(day)
+                    );
+                    
+                    if (subjects.length > 0) {
+                        subjects.forEach(subject => {
+                            const subjectDiv = document.createElement('div');
+                            subjectDiv.className = 'subject-entry';
+                            subjectDiv.textContent = subject.subject;
+                            cell.appendChild(subjectDiv);
+                        });
+                    }
+                    
+                    row.appendChild(cell);
+                });
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Format time for display
+        function formatTime(time) {
+            const [hours, minutes] = time.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+
+        // Clear timetable
+        function clearTimetable() {
+            if (confirm('🗑️ Are you sure you want to clear the entire timetable?')) {
+                timetableEntries = [];
+                timeSlots.clear();
+                generateTimetable();
+                alert('✨ Timetable cleared successfully!');
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('paperModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
